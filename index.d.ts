@@ -342,6 +342,7 @@ export type WindowName =
     'minecraft:generic_9x5' |
     'minecraft:generic_9x6' |
     'minecraft:generic_3x3' |
+    'minecraft:jukebox' |
     'minecraft:anvil' |
     'minecraft:beacon' |
     'minecraft:blast_furnace' |

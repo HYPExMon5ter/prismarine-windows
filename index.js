@@ -19,6 +19,10 @@ function loader (registryOrVersion) {
     if (registry.version['>=']('1.20.3')) {
       windows['minecraft:crafter_3x3'] = { type: protocolId++, inventory: { start: 10, end: 45 }, slots: 46, craft: -1, requireConfirmation: true }
     }
+    // Added in 26.4. Not written as >= 26.4 because comparing against a version the installed minecraft-data doesn't list throws
+    if (registry.version['>']('26.3')) {
+      windows['minecraft:jukebox'] = { type: protocolId++, inventory: { start: 27, end: 62 }, slots: 63, craft: -1, requireConfirmation: true }
+    }
     windows['minecraft:anvil'] = { type: protocolId++, inventory: { start: 3, end: 38 }, slots: 39, craft: 2, requireConfirmation: true }
     windows['minecraft:beacon'] = { type: protocolId++, inventory: { start: 1, end: 36 }, slots: 37, craft: -1, requireConfirmation: true }
     windows['minecraft:blast_furnace'] = { type: protocolId++, inventory: { start: 3, end: 38 }, slots: 39, craft: 2, requireConfirmation: true }

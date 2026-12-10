@@ -409,3 +409,60 @@ describe('findInventoryItem (#138)', () => {
     assert.equal(foundContainer.slot, 0)
   })
 })
+
+describe('menu protocol ids', () => {
+  const windowsLoader = require('..')
+  const loadRegistry = require('prismarine-registry')
+
+  // minecraft:menu registry order; the index is the protocol id
+  const menusBeforeAnvil = [
+    'generic_9x1', 'generic_9x2', 'generic_9x3', 'generic_9x4', 'generic_9x5', 'generic_9x6', 'generic_3x3', 'crafter_3x3'
+  ]
+  const menusFromAnvil = [
+    'anvil', 'beacon', 'blast_furnace', 'brewing_stand', 'crafting', 'enchantment', 'furnace', 'grindstone', 'hopper',
+    'lectern', 'loom', 'merchant', 'shulker_box', 'smithing', 'smoker', 'cartography', 'stonecutter'
+  ]
+
+  // Newest registry that can be loaded from the published minecraft-data, posing as 26.4
+  function mockRegistry264 () {
+    const base = loadRegistry('26.1')
+    const atLeast = other => other === '26.4' || base.version['>='](other)
+    const newerThan = other => other === '26.3' || base.version['>'](other)
+    return { ...base, version: { ...base.version, '>=': atLeast, '>': newerThan } }
+  }
+
+  function assertMenus (windowsModule, menus) {
+    menus.forEach((menu, id) => {
+      const name = `minecraft:${menu}`
+      assert.strictEqual(windowsModule.windows[name]?.type, id, `${name} should have id ${id}`)
+      assert.strictEqual(windowsModule.createWindow(1, id, menu).type, name)
+    })
+    assert.strictEqual(windowsModule.createWindow(1, menus.length, 'unknown'), null)
+    // plus minecraft:inventory, which has no protocol id
+    assert.strictEqual(Object.keys(windowsModule.windows).length, menus.length + 1)
+  }
+
+  for (const version of ['1.20.3', '26.1']) {
+    it(`${version} has no jukebox`, () => {
+      const windowsModule = windowsLoader(version)
+      assertMenus(windowsModule, [...menusBeforeAnvil, ...menusFromAnvil])
+      assert.strictEqual(windowsModule.windows['minecraft:jukebox'], undefined)
+    })
+  }
+
+  it('26.4 inserts jukebox between crafter_3x3 and anvil', () => {
+    assertMenus(windowsLoader(mockRegistry264()), [...menusBeforeAnvil, 'jukebox', ...menusFromAnvil])
+  })
+
+  it('26.4 jukebox is a 3 row container', () => {
+    const win = windowsLoader(mockRegistry264()).createWindow(1, 8, 'Chest')
+    assert.strictEqual(win.type, 'minecraft:jukebox')
+    assert.strictEqual(win.title, 'Chest')
+    assert.strictEqual(win.slots.length, 63)
+    assert.strictEqual(win.inventoryStart, 27)
+    assert.strictEqual(win.inventoryEnd, 63) // exclusive
+    assert.strictEqual(win.hotbarStart, 54)
+    assert.strictEqual(win.craftingResultSlot, -1)
+    assert.strictEqual(win.requiresConfirmation, true)
+  })
+})
