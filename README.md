@@ -6,6 +6,10 @@ Represent minecraft windows. Check [mineflayer-web-inventory](https://github.com
 
 Read the [API](API.md).
 
+## About this fork
+
+A fork of [PrismarineJS/prismarine-windows](https://github.com/PrismarineJS/prismarine-windows) 2.10.0, made for [this Mineflayer fork](https://github.com/HYPExMon5ter/mineflayer). It adds the windows of Java 26.4: the new 63-slot `minecraft:jukebox` takes menu ID 8, which moves the menus from `anvil` to `stonecutter` up by one. Other versions are unchanged.
+
 ## Usage
 
 ```js
